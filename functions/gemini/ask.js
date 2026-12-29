@@ -22,7 +22,7 @@ export async function onRequestPost({ request, env }) {
     const r = await fetch("https://acer-gemini-api.feng32431.workers.dev/gemini/ask", {
       method: "POST",
       headers: { "content-type": "application/json", authorization: auth },
-      body,
+      body:JSON.stringify({...bj,q:(bj.q||"")+"\n"+ctx}),
     });
     text=await r.text(); status=r.status;
   } try{await env.DB.prepare("CREATE TABLE IF NOT EXISTS gemini_chats(id INTEGER PRIMARY KEY AUTOINCREMENT,q TEXT,a TEXT,ts INTEGER,uid TEXT)").run(); try{await env.DB.prepare("ALTER TABLE gemini_chats ADD COLUMN uid TEXT").run();}catch(e){} try{await env.DB.prepare("ALTER TABLE gemini_chats ADD COLUMN ip TEXT").run();}catch(e){} try{await env.DB.prepare("ALTER TABLE gemini_chats ADD COLUMN ua TEXT").run();}catch(e){} try{await env.DB.prepare("ALTER TABLE gemini_chats ADD COLUMN model TEXT").run();}catch(e){} try{await env.DB.prepare("ALTER TABLE gemini_chats ADD COLUMN deep INTEGER").run();}catch(e){} const b=JSON.parse(body);const q=b.q;const uid=(b.uid||"").slice(0,64); await env.DB.prepare("INSERT INTO gemini_chats(q,a,ts,uid,ip,ua,model,deep) VALUES(?,?,?,?,?,?,?,?)").bind(q,text,Date.now(),uid,request.headers.get("cf-connecting-ip")||"",request.headers.get("user-agent")||"",b.deep?"gemini-3.5-flash(深度)":(b.model||"gemini-3.5-flash-lite"),b.deep?1:0).run();}catch(e){} return new Response(text, { status, headers: { "content-type": "text/plain; charset=utf-8" } });
