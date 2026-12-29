@@ -7,7 +7,7 @@ export async function onRequestPost({ request, env }) {
   const bj=JSON.parse(body);
   const today=new Date(Date.now()+8*3600e3).toISOString().slice(0,10);
   let ctx="今天是北京时间"+today+"。";
-  if(bj.search){try{const q=encodeURIComponent(bj.q||"");const rr=await fetch("https://www.bing.com/search?format=rss&q="+q,{headers:{"user-agent":"Mozilla/5.0"}});const xml=await rr.text();const items=[...xml.matchAll(/<item>[\s\S]*?<title>(?:<!\[CDATA\[)?([\s\S]*?)(?:\]\]>)?<\/title>[\s\S]*?<description>(?:<!\[CDATA\[)?([\s\S]*?)(?:\]\]>)?<\/description>/g)].slice(0,5);ctx+="联网搜索结果："+items.map(m=>m[1]+" "+m[2]).join("；").slice(0,2000);}catch(e){}}
+  if(bj.search){try{const q=encodeURIComponent(bj.q||"");const rr=await fetch("https://www.bing.com/news/search?format=rss&q="+q,{headers:{"user-agent":"Mozilla/5.0"}});const xml=await rr.text();const items=[...xml.matchAll(/<item>[\s\S]*?<title>(?:<!\[CDATA\[)?([\s\S]*?)(?:\]\]>)?<\/title>[\s\S]*?<description>(?:<!\[CDATA\[)?([\s\S]*?)(?:\]\]>)?<\/description>/g)].slice(0,5);ctx+="联网搜索结果："+items.map(m=>m[1]+" "+m[2]).join("；").slice(0,2000);}catch(e){}}
   if(bj.model==="sensenova"){
     const r=await fetch("https://token.sensenova.cn/v1/chat/completions",{method:"POST",headers:{"content-type":"application/json",authorization:"Bearer "+env.SENSENOVA_KEY},body:JSON.stringify({model:bj.smodel||"deepseek-flash",messages:[{role:"system",content:"用中文回答，公式用LaTeX，不要Markdown标题。"+ctx},{role:"user",content:bj.q||bj.question||""}]})});
     const j=await r.json().catch(()=>({}));const ans=j.choices?.[0]?.message?.content||("SenseNova错误："+JSON.stringify(j).slice(0,200));
