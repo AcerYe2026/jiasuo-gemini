@@ -6,7 +6,7 @@ export async function onRequestPost({ request, env }) {
   let text, status=200;
   const bj=JSON.parse(body);
   if(bj.model==="sensenova"){
-    const r=await fetch("https://token.sensenova.cn/v1/chat/completions",{method:"POST",headers:{"content-type":"application/json",authorization:"Bearer "+env.SENSENOVA_KEY},body:JSON.stringify({model:"deepseek-flash",messages:[{role:"system",content:"用中文回答，公式用LaTeX，不要Markdown标题。"},{role:"user",content:bj.q||bj.question||""}]})});
+    const r=await fetch("https://token.sensenova.cn/v1/chat/completions",{method:"POST",headers:{"content-type":"application/json",authorization:"Bearer "+env.SENSENOVA_KEY},body:JSON.stringify({model:bj.smodel||"deepseek-flash",messages:[{role:"system",content:"用中文回答，公式用LaTeX，不要Markdown标题。"},{role:"user",content:bj.q||bj.question||""}]})});
     const j=await r.json().catch(()=>({}));const ans=j.choices?.[0]?.message?.content||("SenseNova错误："+JSON.stringify(j).slice(0,200));
     return new Response(ans,{headers:{"content-type":"text/plain;charset=utf-8"}});
   }
